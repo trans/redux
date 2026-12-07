@@ -1,59 +1,90 @@
-"""Phase 2: the calculus reproduces known results. Run: python3 test_sic.py"""
-from math import inf
+"""The laws of the calculus, checked across unrelated systems.
+Run: python3 test_sic.py"""
+from itertools import product
+from math import inf, isclose, log2
+from random import Random
 from sic import *
 
-N = range(1, 257)
+rnd = Random(0)
+N = range(256)
+bit = lambda i: lambda x: x ^ (1 << i)
 
-# Elementary systems: preservation, bit erasure, periodic classes.
-assert bits(kernel(lambda x: 2 * x, N)) == 8
-assert bits(kernel(lambda x: x // 2, range(256))) == 7
-assert bits(kernel(lambda x: x % 12, N)) == log2(12)
+# -- generation: elementary identities and their completeness -----------------
 
-# Linear Boolean circuit: retained bits = rank. (x0^x1, x1^x2, x2^x0) has rank 2.
+# Each primitive comes with identities; orbits == kernel says they are complete.
+assert orbits([], N) == kernel(lambda x: 2 * x, N)                  # preservation
+assert orbits([bit(0)], N) == kernel(lambda x: x // 2, N)           # bit erasure
+assert orbits([lambda x: x + 12], N) == kernel(lambda x: x % 12, N) # periodic
+assert orbits([bit(i) for i in (0, 1, 6)], N) == kernel(lambda x: x & 0b10111100, N)
+
+# Linear circuit (x0^x1, x1^x2, x2^x0): one identity (flip all), rank 2.
 lin = lambda x: (x ^ (x >> 1) ^ ((x & 1) << 2)) & 7
+assert orbits([lambda x: x ^ 7], range(8)) == kernel(lin, range(8))
 assert bits(kernel(lin, range(8))) == 2
 
-# Nonlinear: AND gate keeps log2(2) = 1 of 2 bits; no rank needed.
-assert bits(kernel(lambda x: x & (x >> 1) & 1, range(4))) == 1
+# Nonlinear gate: AND has no unconditional identity, only conditional ones:
+# "if a = 0, b is free" and "if b = 0, a is free".
+B2 = list(product((0, 1), repeat=2))
+AND = lambda s: s[0] & s[1]
+and_ids = [lambda s: (s[0], 1 - s[1]) if not s[0] else None,
+           lambda s: (1 - s[0], s[1]) if not s[1] else None]
+assert orbits(and_ids, B2) == kernel(AND, B2)
+# Partial coverage is detected, not assumed: one identity alone is sound, incomplete.
+half = orbits(and_ids[:1], B2)
+assert refines(half, kernel(AND, B2)) and half != kernel(AND, B2)
 
-# Backward transport equals the kernel of the composite.
-f, g = (lambda x: x * x % 97), (lambda y: y % 5)
-assert transport(f, kernel(g, {f(x) for x in N}), N) == kernel(lambda x: g(f(x)), N)
+# -- composition: identities of a circuit from identities of its gates --------
 
-# Recurrence: nested kernels and the lifetime ultrametric.
+# out = (a AND b) XOR c, built as g . f with f = (a AND b, c), g = XOR.
+B3 = list(product((0, 1), repeat=3))
+f = lambda s: (s[0] & s[1], s[2])
+g = lambda t: t[0] ^ t[1]
+f_ids = [lambda s: (s[0], 1 - s[1], s[2]) if not s[0] else None,
+         lambda s: (1 - s[0], s[1], s[2]) if not s[1] else None]
+g_ids = [lambda t: (1 - t[0], 1 - t[1])]
+derived = orbits(f_ids + [lift(f, H, B3) for H in g_ids], B3)
+assert derived == kernel(lambda s: g(f(s)), B3)
+
+# The same law on random nonlinear maps, with identities taken from the kernels.
+for _ in range(50):
+    X, Y = range(64), range(16)
+    tf, tg = [rnd.choice(Y) for _ in X], [rnd.choice(range(6)) for _ in Y]
+    f, g = tf.__getitem__, tg.__getitem__
+    im = sorted(set(tf))
+    Rf, Rg = kernel(f, X), kernel(g, im)
+    Rgf = kernel(lambda x: g(f(x)), X)
+    assert transport(f, Rg, X) == Rgf
+    assert orbits([Rf.get, lift(f, Rg.get, X)], X) == Rgf
+    # rank-like laws for a second observation h of the same input
+    th = [rnd.choice(range(6)) for _ in X]
+    Rh = kernel(th.__getitem__, X)
+    assert meet(Rf, Rh) == kernel(lambda x: (tf[x], th[x]), X)       # pairing
+    assert max(bits(Rf), bits(Rh)) <= bits(meet(Rf, Rh)) <= bits(Rf) + bits(Rh) + 1e-9
+    assert bits(Rgf) <= min(bits(Rf), bits(Rg))                      # data processing
+    assert refines(Rf, join(Rf, Rh)) and refines(meet(Rf, Rh), Rf)   # lattice order
+    XY = list(product(X, Y))                                         # product
+    assert isclose(bits(kernel(lambda p: (f(p[0]), g(p[1])), XY)),
+                   bits(Rf) + bits(kernel(g, Y)))
+
+# -- recurrence ---------------------------------------------------------------
+
 h = lambda x: x // 2
 assert lifetime(h, 5, 4) == 1 and lifetime(h, 8, 15) == 3
 assert lifetime(lambda x: x + 1, 0, 1, cap=50) == inf
 assert all(lifetime(h, x, z) <= max(lifetime(h, x, y), lifetime(h, y, z))
            for x in range(16) for y in range(16) for z in range(16))
 
-# Automaton minimization: mod-6 counter observed mod 2 has 2 states...
-R = minimize(range(6), lambda s, a: (s + a) % 6, lambda s: s % 2, (1,))
-assert len(set(R.values())) == 2
-# ...observed at zero it needs all 6.
-R = minimize(range(6), lambda s, a: (s + a) % 6, lambda s: s == 0, (1,))
-assert len(set(R.values())) == 6
+# Observer-relative kernels. A mod-6 counter read mod 2 is a 2-state machine;
+# read at zero it needs all 6.
+tick = lambda s, a: (s + a) % 6
+assert bits(observable(range(6), tick, lambda s: s % 2, (1,))) == 1
+assert bits(observable(range(6), tick, lambda s: s == 0, (1,))) == log2(6)
 
-# Syracuse: suffix stripping is sound and complete for a = 3, 5, 7, 9, 11.
-odd = range(1, 20001, 2)
-for a in (3, 5, 7, 9, 11):
-    assert coverage(strip(a), syracuse(a), odd) == 1.0
-# An incomplete rule is detected: for a = 3, stripping 0101 only does half the job.
-half = lambda x: (x - 5) // 16 if x % 16 == 5 and x > 5 and (x - 5) // 16 % 2 else None
-assert coverage(half, syracuse(3), odd) < 1.0
-
-# Higher-order canonicalization agrees with brute-force enumeration.
-def brute(a, x, r):
-    S = syracuse(a)
-    def it(y):
-        for _ in range(r):
-            y = S(y)
-        return y
-    return next(y for y in range(1, x + 1, 2) if it(y) == it(x))
-
-for a in (3, 5, 7):
-    for r in range(5):
-        for x in range(1, 600, 2):
-            assert canon(a, x, r) == brute(a, x, r), (a, x, r)
+# Dead state in a program: (i, acc, scratch) where scratch never reaches the
+# output. The calculus finds exactly the identity "scratch is free".
+P = list(product(range(4), range(8), range(4)))
+run = lambda s, _: ((s[0] + 1) % 4, (s[1] + s[0]) % 8, (s[2] * 3 + s[1]) % 4)
+free = lambda s: (s[0], s[1], (s[2] + 1) % 4)
+assert observable(P, run, lambda s: s[1], (0,)) == orbits([free], P)
 
 print("ok")
