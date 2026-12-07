@@ -74,6 +74,31 @@ assert lifetime(lambda x: x + 1, 0, 1, cap=50) == inf
 assert all(lifetime(h, x, z) <= max(lifetime(h, x, y), lifetime(h, y, z))
            for x in range(16) for y in range(16) for z in range(16))
 
+# The lifetime distribution is the pair count of the kernel hierarchy.
+X, k = range(64), lambda r: kernel(lambda x: x >> r, range(64))
+for r in range(8):
+    assert pairs(k(r)) == sum(lifetime(h, x, y) <= r for x in X for y in X if x < y)
+
+# Asynchronous merging: r + s is a metric but, unlike lifetime, not an
+# ultrametric, and its depth-bounded form is not even transitive.
+d = lambda x, y: sum(merge(h, x, y))
+assert merge(h, 4, 1) == (2, 0) and merge(h, 5, 6) == (2, 2)
+assert all(d(x, z) <= d(x, y) + d(y, z) for x in range(16) for y in range(16) for z in range(16))
+assert d(4, 1) > max(d(4, 2), d(2, 1))
+
+# Limits on random maps: synchronous classes are the periodic points,
+# asynchronous classes the cycles; the gap between them is phase.
+for _ in range(50):
+    X = range(200)
+    t = [rnd.choice(X) for _ in X]
+    f = t.__getitem__
+    periodic = {x for x in X if x in list(path(f, f(x)))}
+    Rs, Ra = eventual(f, X), connected(f, X)
+    assert len(set(Rs.values())) == len(periodic)
+    assert len(set(Ra.values())) == len(set(connected(f, periodic).values()))
+    assert refines(Rs, Ra)
+    assert all((merge(f, x, y) is not None) == (Ra[x] == Ra[y]) for x in X[:20] for y in X[:20])
+
 # Observer-relative kernels. A mod-6 counter read mod 2 is a 2-state machine;
 # read at zero it needs all 6.
 tick = lambda s, a: (s + a) % 6

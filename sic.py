@@ -15,7 +15,10 @@ Laws (each is a test in test_sic.py):
                gens(g.f) = gens(f) + lifts of gens(g)
   product      bits(f x g) = bits(f) + bits(g)
   rank-like    bits(g.f) <= bits(f);  bits<f,g> <= bits(f) + bits(g)
+  lifetime     #pairs with lifetime <= r  =  pairs(K_r)
+  limits       synchronous classes = periodic points; asynchronous = cycles
 """
+from collections import Counter
 from math import inf, log2
 
 
@@ -71,6 +74,11 @@ def bits(R):
     return log2(len(set(R.values())))
 
 
+def pairs(R):
+    """Distinctions destroyed, counted as unordered pairs of states."""
+    return sum(n * (n - 1) // 2 for n in Counter(R.values()).values())
+
+
 # -- composition --------------------------------------------------------------
 
 def transport(f, Rg, X):
@@ -96,6 +104,38 @@ def lifetime(f, x, y, cap=10_000):
             return r
         x, y = f(x), f(y)
     return inf
+
+
+def path(f, x, cap=10_000):
+    """Trajectory of x up to its first repeat."""
+    seen = set()
+    while x not in seen and len(seen) < cap:
+        seen.add(x)
+        yield x
+        x = f(x)
+
+
+def merge(f, x, y, cap=10_000):
+    """Asynchronous merge: (r, s) minimizing r + s with f^r(x) = f^s(y), or
+    None. r + s is a metric (not an ultrametric); r - s is the phase shift."""
+    at = {v: r for r, v in enumerate(path(f, x, cap))}
+    return min(((at[v], s) for s, v in enumerate(path(f, y, cap)) if v in at),
+               key=sum, default=None)
+
+
+def eventual(f, X):
+    """Synchronous limit kernel on finite X (f: X -> X): states that
+    eventually coincide. One class per periodic point."""
+    T = {x: f(x) for x in X}
+    for _ in range(len(T).bit_length()):
+        T = {x: T[T[x]] for x in T}
+    return kernel(T.get, T)
+
+
+def connected(f, X):
+    """Asynchronous limit kernel: states whose trajectories ever meet.
+    One class per cycle."""
+    return orbits([f], X)
 
 
 def observable(states, step, observe, alphabet):
