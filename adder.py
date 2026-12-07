@@ -19,13 +19,20 @@ def state(a, b, k):
     return sum((a >> i & 1) << 2 * i | (b >> i & 1) << 2 * i + 1 for i in range(k))
 
 
+def add(a, b):
+    """The sum of two bit lists, one bit longer than the longer of them."""
+    n = max(len(a), len(b))
+    carry, total = Fn(F), []
+    for x, y in zip(a + [Fn(F)] * (n - len(a)), b + [Fn(F)] * (n - len(b))):
+        total.append(x ^ y ^ carry)
+        carry = x & y | carry & (x ^ y)
+    return total + [carry]
+
+
 def adder(k):
     """a + b as k sum bits and the carry out."""
-    x, carry, total = inputs(2 * k), Fn(F), []
-    for a, b in zip(x[::2], x[1::2]):
-        total.append(a ^ b ^ carry)
-        carry = a & b | carry & (a ^ b)
-    return total + [carry]
+    x = inputs(2 * k)
+    return add(x[::2], x[1::2])
 
 
 def identities(k):

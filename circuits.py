@@ -123,6 +123,17 @@ def derive(f, n, ids=()):
     return ids
 
 
+def prune(f, ids, n):
+    """Drop identities the rest make redundant, widest flips first. What is
+    left is complete, canonical and irredundant (not necessarily smallest)."""
+    ids = list(ids)
+    for i in sorted(ids, key=lambda i: -bin(i[1]).count("1")):
+        rest = [j for j in ids if j != i]
+        if gap(f, rest, n) is None:
+            ids = rest
+    return ids
+
+
 # -- measurement --------------------------------------------------------------
 
 def classes(ids, n):
