@@ -300,11 +300,12 @@ section should be redone properly before anything is submitted.
 | Counting destroyed pairs | *Dits* and logical entropy | Ellerman, logic of partitions |
 | Retained bits = log of the number of classes | Leakage of a deterministic program; the leak is an equivalence relation, quantified by counting its classes, with model counting for scale | Quantitative information flow: Backes, Köpf and Rybalchenko, 2009; Klebanov, 2012 |
 | The condition $\mathrm{same}_f(t)$ for one input bit | Boolean difference; *observability don't cares* | Logic synthesis: Damiani and De Micheli; Savoj |
-| Unconditional identities | *Linear structures* of a Boolean function | Evertse, 1987, and the cryptographic literature |
+| Unconditional identities | *Linear structures* of a Boolean function; *autosymmetry* in logic synthesis (Bernasconi et al., 2002, unread) | Evertse, 1987, and the cryptographic literature |
 | Identities with conditions; products through intermediate states | *Conditional symmetries*, formalised with groupoids | Gent, Kelsey, Linton, McDonald, Miguel and Smith, 2005; Gent et al., 2007 |
 | Irreducible states | *Lex-leaders* of symmetry classes; breaking only the generators is known to be incomplete in general | Crawford, Ginsberg, Luks and Roy, 1996 |
 | Proposition 1 | Unique normal forms in a terminating rewriting system; proving a normal form theorem by a faithful model is standard practice in algebra | Rewriting theory |
-| `derive` as a loop that adds rules until normal forms are unique | Resembles *Knuth–Bendix completion*, which adds rules from overlaps between rules; here they come from the model instead. Not yet compared in detail | Rewriting theory |
+| `derive` as a loop that adds rules until normal forms are unique | *Completion* of a rewriting system (Knuth and Bendix), which takes rules from overlaps between rules; and *rule inference from a model* (QuickSpec, Ruler), which takes them from the model but gives no normal-form guarantee. See below | Rewriting theory; program synthesis |
+| Identities whose guard reads two bits | Classical, skew and single-variable *symmetries* of a Boolean function, found by comparing cofactors | Logic synthesis: Mishchenko, 2003; Kettle and King, 2008 |
 | $S(4x + 1) = S(x)$ | Known | Collatz literature |
 | Bijective base 2 | Folklore; Smullyan 1961, Böhm 1964 | |
 
@@ -379,12 +380,76 @@ Not found, now with three full readings behind it for the first item:
 - the number of generators as a measure;
 - the closed forms (Theorems 3 and 5) and Finding 4.
 
-Still to read: Knuth–Bendix completion against `derive`; Meng and Smith,
-*Calculating Bounds on Information Leakage Using Two-Bit Patterns*; Aloul,
-Markov and Sakallah, *Efficient Symmetry Breaking for Boolean
-Satisfiability* (said to handle phase flips and generator-only predicates);
-Zhang and Freuder, *Conditional Interchangeability and Substitutability*.
-The last three were named by the readers from memory and are unchecked.
+### A second round
+
+Four more items, read the same way on 2026-12-08.
+
+**Completion (Knuth and Bendix), from Klop's survey and Dershowitz and
+Jouannaud's.** Completion takes "a finite set of equations and a reduction
+ordering" and adds only "equational consequences that follow from critical
+overlaps" between rules; it may succeed, fail, or run for ever. `derive`
+takes the function itself, gets each new rule from a pair of states the
+function identifies, and always stops, because the order is total on a
+finite set. So it is completion in spirit but not in mechanism.
+Proposition 1 has no name of its own. It is the standard argument that
+distinct normal forms are told apart by a faithful model (in group theory,
+the Artin–van der Waerden method; Lyndon and Schupp, 1977); a companion
+fact, attributed to Avenhaus (1985), is that a complete system inside a
+given order exists exactly when each class has a unique least element.
+Proof by consistency (Musser, 1980) uses the same criterion the other way:
+there, two distinct normal forms that are identified refute a conjecture.
+The nearest relatives of the loop are tools that infer rewrite rules from a
+model, QuickSpec and Ruler (Nandi et al., 2021): candidates are pairs that
+evaluate alike but are not yet merged by the rules. As reported (through a
+summary, not a direct reading) they give no guarantee of unique normal
+forms. **Unread and possibly the closest of all:** Plaisted, *Semantic
+confluence tests and completion methods* (1985), whose abstract describes
+completion methods that "emphasize semantics rather than syntax". The full
+text could not be fetched.
+
+**Aloul, Sakallah and Markov, 2006**, and Aloul, Ramani, Markov and
+Sakallah, 2003. Lex-leader predicates built from generators only, for
+permutations and phase shifts of a clause set. They show by example that
+generators alone can admit more than one member of a class ($S_4$ with one
+generating set admits two, with another exactly the leaders), say that "the
+particular choice of irredundant generating sets is important" and leave
+the reason to future work; adding products of generators did not pay.
+There is no test or repair, conditional symmetries are listed as ongoing
+research, and symmetries of the function, as opposed to the clause set, are
+explicitly not addressed.
+
+**Symmetries of Boolean functions in logic synthesis** (Mishchenko, 2003;
+Kettle and King, 2008; Kravets and Sakallah, 2000; opened but not read in
+full). Two-variable symmetries are classified by equalities between
+cofactors, and each type is an identity with a guard on two bits: for
+example $f|_{x_i=1,x_j=0} = f|_{x_i=0,x_j=1}$ is the identity "where
+$x_i \ne x_j$, flip both". The adder's swap rule is of this classical kind;
+its carry rule, which moves three wires, is not. Nothing was found there
+with arbitrary guards and masks, a completeness test, or a count.
+
+**Zhang and Freuder, 2004.** Two values of a variable are conditionally
+interchangeable when they are interchangeable once a condition is added to
+the constraints; an identity that flips one bit is an instance. The paper
+computes a weakest condition only for a local, sufficient version, has no
+notion of generating the whole equivalence, no experiments, and no
+functions or circuits. It names Weigel, Faltings and Choueiry (1996) as
+computing the full conditions; unread.
+
+**Meng and Smith, 2011.** Bounds the number of outputs from relations
+between pairs of *output* bits. An upper bound on the image, not a
+description of the kernel; not close.
+
+Still unread: Plaisted (1985), above all; Weigel, Faltings and Choueiry,
+*Context in Discrete Constraint Satisfaction Problems* (1996); Bernasconi,
+Ciriani, Luccio and Pagli on autosymmetry (2002); QuickSpec and Ruler at
+first hand.
+
+After both rounds the picture is the same, with sharper edges. Proposition
+1 is a standard argument applied in a new place. `derive` is a model-driven
+completion whose closest kin are rule-inference tools and, perhaps,
+Plaisted's semantic completion. Not found anywhere: the kernel of a Boolean
+function presented by guarded flips with a certificate of completeness, the
+count of them as a measure, the closed forms, and Finding 4.
 
 The honest framing remains *known tools, put together to ask how compactly
 an erasure can be described, with two closed forms and one obstruction as
@@ -399,8 +464,8 @@ first answers.*
    dependence of everything on the bit order.
 4. Scale: the decision diagrams never release memory and fail on multipliers
    and on five or more Analog rounds at 16 bits and above.
-5. The rest of the literature review (§9): the four items still to read,
-   and full readings behind the other rows of the table.
+5. The rest of the literature review (§9): Plaisted (1985) first, then the
+   other unread items, and full readings behind the other rows of the table.
 6. The proposal's other threads, untouched so far: Shannon accounting (§10),
    dependency ideals (§17), carry algebra (§18).
 
@@ -451,8 +516,31 @@ experiments under a memory limit, for example
   <https://ix.cs.uoregon.edu/~luks/symmetry.pdf>; and
   Anders, Brenner, Rattan, *The Complexity of Symmetry Breaking Beyond
   Lex-Leader*: <https://arxiv.org/pdf/2407.04419>
-- Klop, term rewriting systems (normal forms, completeness):
-  <https://ir.cwi.nl/pub/6129/6129D.pdf>
+- Klop, term rewriting systems (normal forms, completion):
+  <https://ir.cwi.nl/pub/6129/6129D.pdf>; Dershowitz and Jouannaud,
+  *Rewrite Systems*: <https://www.math.tau.ac.il/~nachumd/papers/survey-draft.pdf>
+- Plaisted, *Semantic confluence tests and completion methods*, Information
+  and Control 65, 1985 (abstract only):
+  <https://doi.org/10.1016/S0019-9958(85)80005-X>
+- Nandi et al., *Rewrite Rule Inference Using Equality Saturation* (Ruler):
+  <https://arxiv.org/abs/2108.10436>
+- Aloul, Sakallah, Markov, *Efficient Symmetry Breaking for Boolean
+  Satisfiability*, IEEE Trans. Computers 2006:
+  <https://web.eecs.umich.edu/~imarkov/pubs/jour/tc06-sym.pdf>; Aloul,
+  Ramani, Markov, Sakallah, TCAD 2003:
+  <https://web.eecs.umich.edu/~imarkov/pubs/jour/tcad03-symJ.pdf>
+- Mishchenko, *Fast Computation of Symmetries in Boolean Functions*:
+  <https://people.eecs.berkeley.edu/~alanmi/publications/2003/tcad03.pdf>;
+  Kettle and King, generalized symmetry detection in ROBDDs:
+  <https://www.cs.kent.ac.uk/pubs/2008/2602/content.pdf>; Kravets and
+  Sakallah, *Generalized Symmetries in Boolean Functions*:
+  <https://www.eecs.umich.edu/techreports/cse/00/CSE-TR-420-00.pdf>
+- Zhang and Freuder, *Conditional Interchangeability and Substitutability*,
+  SymCon 2004:
+  <http://web.archive.org/web/20050517042511id_/http://www.cs.ttu.edu:80/~yzhang/publications/condInterchangeability-symcon04.pdf>
+- Meng and Smith, *Calculating Bounds on Information Leakage Using Two-Bit
+  Patterns*, PLAS 2011:
+  <http://web.archive.org/web/20120103123921id_/http://users.cis.fiu.edu/~smithg/papers/plas11.pdf>
 - *On the 3x+1 conjecture* (for $T(4x+1) = T(x)$):
   <https://arxiv.org/pdf/1605.02634>
 - Bijective numeration: <https://en.wikipedia.org/wiki/Bijective_numeration>
