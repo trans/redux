@@ -289,9 +289,10 @@ open.
 
 ## 9. What is known already
 
-A first pass through the literature (one search per topic; no paper read in
-full) places most of the ingredients. This section should be redone properly
-before anything is submitted.
+A first pass through the literature (one search per topic) places most of
+the ingredients. Only the three papers nearest to the method have been read
+in full so far (below); the rest of the table rests on summaries, and this
+section should be redone properly before anything is submitted.
 
 | Here | Known as | Where |
 |---|---|---|
@@ -303,6 +304,7 @@ before anything is submitted.
 | Identities with conditions; products through intermediate states | *Conditional symmetries*, formalised with groupoids | Gent, Kelsey, Linton, McDonald, Miguel and Smith, 2005; Gent et al., 2007 |
 | Irreducible states | *Lex-leaders* of symmetry classes; breaking only the generators is known to be incomplete in general | Crawford, Ginsberg, Luks and Roy, 1996 |
 | Proposition 1 | Unique normal forms in a terminating rewriting system; proving a normal form theorem by a faithful model is standard practice in algebra | Rewriting theory |
+| `derive` as a loop that adds rules until normal forms are unique | Resembles *Knuth–Bendix completion*, which adds rules from overlaps between rules; here they come from the model instead. Not yet compared in detail | Rewriting theory |
 | $S(4x + 1) = S(x)$ | Known | Collatz literature |
 | Bijective base 2 | Folklore; Smullyan 1961, Böhm 1964 | |
 
@@ -317,9 +319,76 @@ What this first pass did **not** find:
 - Finding 4, although the difficulty of using several don't-care conditions
   at once ("compatible" observability don't cares) is a known relative.
 
-Not finding something in ten searches is weak evidence. The honest framing
-today is *known tools, put together to ask how compactly an erasure can be
-described, with two closed forms and one obstruction as first answers.*
+### The three nearest papers, read in full
+
+Read on 2026-12-08, each by a separate reader working from the full text,
+with the decisive quotations checked against the PDFs.
+
+**Backes, Köpf and Rybalchenko, 2009.** The same object, and the same
+skeleton: the equivalence on secret inputs induced by the output, built by
+"the successive exclusion of counterexamples witnessing inadequacy of the
+current equivalence", then counted. So counterexample-guided discovery of
+the kernel, with the program as oracle, is theirs. The loop runs the other
+way: it starts from the coarsest relation and splits it, where `derive`
+starts from the finest and merges. Their counterexamples are pairs of
+program paths, generalised by a model checker over linear arithmetic, and
+termination is not guaranteed; here a counterexample is one pair of states
+and termination is Proposition 2. Their relation is a formula over pairs of
+inputs throughout. The paper has no output-preserving transformations of
+the input, no normal form (it picks an arbitrary member of each class in
+order to count), no test by injectivity, no interest in the size of the
+description, and no circuits or closed forms.
+
+**Crawford, Ginsberg, Luks and Roy, 1996**, with Luks and Roy's sequel,
+*The Complexity of Symmetry-Breaking Formulas*. The predicate "least member
+of its class" is the core of the paper, for permutations of the variables
+that leave a clause set unchanged. It says that the generators alone are
+not enough: "in general, the predicates associated with generators of
+Aut(T) do not suffice to break all symmetries" (§7.1). Neither paper gives
+a test for when they are enough, which is what Proposition 1 is. Neither
+has symmetries that hold on part of the space, or flips in place of
+permutations, or a way to add symmetries from counterexamples. The size of
+the symmetry-breaking *formula* is central to both, with hardness results;
+the number of generators is not studied.
+
+**Gent, Kelsey, Linton, Pearson and Roney-Dougal, 2007**, with the 2005
+paper. A conditional symmetry is a bijection on (variable, value) pairs
+that preserves solutions wherever a given set of assignments holds; an
+identity $(c, t)$ is an instance, with the condition written out one cube
+at a time. The groupoid composes two of them only when the first's
+postcondition is exactly the second's precondition. The symmetries are
+supplied by the modeller: "in practise we cannot identify all conditional
+symmetries of a CSP before solving it". They are broken by dominance checks
+during search, with no least representative. The completeness theorem
+there is about the dominance check relative to the given generators, under
+a commuting hypothesis, not about whether the generators give the whole
+equivalence. Nothing on the widest condition for a given map, on the number
+of generators, or on functions and circuits.
+
+### Where that leaves the claims
+
+Known: the object, the counterexample loop as a way to find it, counting
+classes, least representatives, conditional symmetries and their groupoid,
+and the fact that generators alone may fail to pick one representative.
+
+Not found, now with three full readings behind it for the first item:
+
+- generators as the *representation* of the kernel, with Proposition 1 as
+  the test that a given set is complete, and `derive` building such a set
+  from the finest relation upward with guaranteed termination;
+- the number of generators as a measure;
+- the closed forms (Theorems 3 and 5) and Finding 4.
+
+Still to read: Knuth–Bendix completion against `derive`; Meng and Smith,
+*Calculating Bounds on Information Leakage Using Two-Bit Patterns*; Aloul,
+Markov and Sakallah, *Efficient Symmetry Breaking for Boolean
+Satisfiability* (said to handle phase flips and generator-only predicates);
+Zhang and Freuder, *Conditional Interchangeability and Substitutability*.
+The last three were named by the readers from memory and are unchecked.
+
+The honest framing remains *known tools, put together to ask how compactly
+an erasure can be described, with two closed forms and one obstruction as
+first answers.*
 
 ## 10. Open
 
@@ -330,7 +399,8 @@ described, with two closed forms and one obstruction as first answers.*
    dependence of everything on the bit order.
 4. Scale: the decision diagrams never release memory and fail on multipliers
    and on five or more Analog rounds at 16 bits and above.
-5. A proper literature review (§9).
+5. The rest of the literature review (§9): the four items still to read,
+   and full readings behind the other rows of the table.
 6. The proposal's other threads, untouched so far: Shannon accounting (§10),
    dependency ideals (§17), carry algebra (§18).
 
@@ -359,7 +429,7 @@ experiments under a memory limit, for example
   <https://arxiv.org/pdf/2211.10099>
 - Backes, Köpf, Rybalchenko, *Automatic Discovery and Quantification of
   Information Leaks*, IEEE S&P 2009:
-  <https://researchr.org/publication/BackesKR09>
+  <https://software.imdea.org/~bkoepf/papers/oakland09.pdf>
 - Klebanov, *Precise Quantitative Information Flow Analysis Using Symbolic
   Model Counting*: <https://formal.kastel.kit.edu/~klebanov/pubs/qasa2012.pdf>
 - Ellerman, *Information as Distinctions*: <https://arxiv.org/pdf/1301.5607>
@@ -376,7 +446,9 @@ experiments under a memory limit, for example
   groupoids, CP 2007:
   <https://sites.cs.st-andrews.ac.uk/people/ipg1/papers/CP07.pdf>
 - Crawford, Ginsberg, Luks, Roy, *Symmetry-Breaking Predicates for Search
-  Problems*, KR 1996: <https://ix.cs.uoregon.edu/~luks/symmetry.pdf>; and
+  Problems*, KR 1996: <https://ix.cs.uoregon.edu/~luks/symmetrybreaking.pdf>; Luks
+  and Roy, *The Complexity of Symmetry-Breaking Formulas*:
+  <https://ix.cs.uoregon.edu/~luks/symmetry.pdf>; and
   Anders, Brenner, Rattan, *The Complexity of Symmetry Breaking Beyond
   Lex-Leader*: <https://arxiv.org/pdf/2407.04419>
 - Klop, term rewriting systems (normal forms, completeness):
