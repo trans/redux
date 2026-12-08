@@ -108,6 +108,11 @@ are the same state; so $x$ and $y$ are connected. That is completeness, and
 also uniqueness of the end state. The least member of a class is irreducible,
 since a reducing step would give a smaller member; so it is that end state. ∎
 
+This is not a new argument. It is Plaisted's semantic confluence test
+(1985, Theorem 3.1: a terminating system that is valid in a theory which
+separates its irreducible terms is confluent), in the special case where
+the theory is one finite function; see §9.
+
 The hypothesis is a single question about the circuit: *is there a pair
 $x \neq y$, both irreducible, with $f(x) = f(y)$?* It mentions no orbits and
 no enumeration. A solver answers it. In this repository the solver is a
@@ -133,7 +138,7 @@ one per class. Their number is the number of distinctions $f$ retains, and a
 decision diagram counts them exactly. For a linear circuit the count is
 $2^{\text{rank}}$ and the number of identities is the nullity (checked on
 random linear maps). For a nonlinear circuit the count is the direct
-generalisation, and *the number of identities needed* is a second, new figure:
+generalisation, and *the number of identities needed* is a second figure:
 how compactly the erasure can be described.
 
 ## 5. The adder
@@ -303,7 +308,7 @@ section should be redone properly before anything is submitted.
 | Unconditional identities | *Linear structures* of a Boolean function; *autosymmetry* in logic synthesis (Bernasconi et al., 2002, unread) | Evertse, 1987, and the cryptographic literature |
 | Identities with conditions; products through intermediate states | *Conditional symmetries*, formalised with groupoids | Gent, Kelsey, Linton, McDonald, Miguel and Smith, 2005; Gent et al., 2007 |
 | Irreducible states | *Lex-leaders* of symmetry classes; breaking only the generators is known to be incomplete in general | Crawford, Ginsberg, Luks and Roy, 1996 |
-| Proposition 1 | Unique normal forms in a terminating rewriting system; proving a normal form theorem by a faithful model is standard practice in algebra | Rewriting theory |
+| Proposition 1 | *Semantic confluence*: a terminating system, valid in a theory that separates its irreducible terms, is confluent. Proposition 1 is the case of one finite model | Plaisted, 1985, Theorem 3.1; the same argument is standard for normal form theorems in algebra |
 | `derive` as a loop that adds rules until normal forms are unique | *Completion* of a rewriting system (Knuth and Bendix), which takes rules from overlaps between rules; and *rule inference from a model* (QuickSpec, Ruler), which takes them from the model but gives no normal-form guarantee. See below | Rewriting theory; program synthesis |
 | Identities whose guard reads two bits | Classical, skew and single-variable *symmetries* of a Boolean function, found by comparing cofactors | Logic synthesis: Mishchenko, 2003; Kettle and King, 2008 |
 | $S(4x + 1) = S(x)$ | Known | Collatz literature |
@@ -402,10 +407,30 @@ The nearest relatives of the loop are tools that infer rewrite rules from a
 model, QuickSpec and Ruler (Nandi et al., 2021): candidates are pairs that
 evaluate alike but are not yet merged by the rules. As reported (through a
 summary, not a direct reading) they give no guarantee of unique normal
-forms. **Unread and possibly the closest of all:** Plaisted, *Semantic
-confluence tests and completion methods* (1985), whose abstract describes
-completion methods that "emphasize semantics rather than syntax". The full
-text could not be fetched.
+forms.
+
+**Plaisted, *Semantic Confluence Tests and Completion Methods*, 1985**
+(read directly, the sections that bear on this: §1, §2, the start of §3,
+§3.4, the start of §4). This is where Proposition 1 comes from. His
+Theorem 3.1: if a rewriting system is terminating and valid in a theory
+$T$, and $T$ is *separating* on the irreducible terms (two of them are equal
+in $T$ only if they are the same term), then the system is confluent; the
+proof is the three lines used in §4 above. His corollary is that the system
+then decides equality in $T$ by comparing normal forms. Put the single
+function $f$ for $T$, states for terms and guarded flips for conditional
+rules, and that is Proposition 1; his setting is far more general (terms
+with variables, rewriting modulo equations, conditional rules, first-order
+theories), and most of the paper is about how to *show* separation there,
+by hand or with a theorem prover. Here separation is one satisfiability
+query, because the model is finite and given. On completion (§3.4) he
+suggests that when an irreducible term is found that should not be, "a
+user would typically be able to give a term it should reduce to", and
+gives an automatic method "for theoretical reasons": for each term in a
+given set, enumerate smaller terms until one is provably equal, and add
+the rule. That is the same idea as `derive` at a distance. What `derive`
+adds for the finite case is that the failed separation query itself
+returns the pair, the rule added is the widest one for its direction, and
+the loop is guaranteed to stop.
 
 **Aloul, Sakallah and Markov, 2006**, and Aloul, Ramani, Markov and
 Sakallah, 2003. Lex-leader predicates built from generators only, for
@@ -439,15 +464,16 @@ computing the full conditions; unread.
 between pairs of *output* bits. An upper bound on the image, not a
 description of the kernel; not close.
 
-Still unread: Plaisted (1985), above all; Weigel, Faltings and Choueiry,
+Still unread: the rest of Plaisted's paper (decision procedures, §3.3 and
+§3.5 onward); Weigel, Faltings and Choueiry,
 *Context in Discrete Constraint Satisfaction Problems* (1996); Bernasconi,
 Ciriani, Luccio and Pagli on autosymmetry (2002); QuickSpec and Ruler at
 first hand.
 
 After both rounds the picture is the same, with sharper edges. Proposition
-1 is a standard argument applied in a new place. `derive` is a model-driven
-completion whose closest kin are rule-inference tools and, perhaps,
-Plaisted's semantic completion. Not found anywhere: the kernel of a Boolean
+1 is Plaisted's test in a finite setting, where its hypothesis becomes one
+solver query. `derive` is a model-driven completion, a finite and automatic
+instance of what he sketches, with rule-inference tools as its other kin. Not found anywhere: the kernel of a Boolean
 function presented by guarded flips with a certificate of completeness, the
 count of them as a measure, the closed forms, and Finding 4.
 
@@ -464,8 +490,7 @@ first answers.*
    dependence of everything on the bit order.
 4. Scale: the decision diagrams never release memory and fail on multipliers
    and on five or more Analog rounds at 16 bits and above.
-5. The rest of the literature review (§9): Plaisted (1985) first, then the
-   other unread items, and full readings behind the other rows of the table.
+5. The rest of the literature review (§9): the unread items, and full readings behind the other rows of the table.
 6. The proposal's other threads, untouched so far: Shannon accounting (§10),
    dependency ideals (§17), carry algebra (§18).
 
@@ -520,7 +545,7 @@ experiments under a memory limit, for example
   <https://ir.cwi.nl/pub/6129/6129D.pdf>; Dershowitz and Jouannaud,
   *Rewrite Systems*: <https://www.math.tau.ac.il/~nachumd/papers/survey-draft.pdf>
 - Plaisted, *Semantic confluence tests and completion methods*, Information
-  and Control 65, 1985 (abstract only):
+  and Control 65, 1985:
   <https://doi.org/10.1016/S0019-9958(85)80005-X>
 - Nandi et al., *Rewrite Rule Inference Using Equality Saturation* (Ruler):
   <https://arxiv.org/abs/2108.10436>
