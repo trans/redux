@@ -9,6 +9,7 @@ table has grown past `limit`. A bare int name (from var, ite or node) is
 safe only until the next operator on an Fn. Names are never reused, so a
 stale one fails with KeyError, not with a wrong answer.
 """
+import gc
 from functools import cache
 from itertools import count as counter
 
@@ -25,6 +26,7 @@ busy = 0                        # inside compose: bare names in flight
 def node(v, lo, hi):
     if lo == hi:
         return lo
+    lo, hi = int(lo), int(hi)   # the table must hold no Fn, or it roots itself
     if (v, lo, hi) not in names:
         names[v, lo, hi] = u = next(fresh)
         nodes[u] = v, lo, hi
@@ -34,7 +36,8 @@ def node(v, lo, hi):
 def collect(*keep):
     """Free every node unreachable from a live Fn or from keep."""
     global limit
-    ite.cache_clear()           # first: its keys hold Fn objects alive
+    ite.cache_clear()           # first: its keys hold Fn objects alive,
+    gc.collect()                # and so do the closures compose leaves
     live, todo = set(), [u for u in (*held, *keep) if u > T]
     while todo:
         u = todo.pop()

@@ -59,6 +59,7 @@ lin = [a ^ b, b ^ c, c ^ a]
 assert derive(lin, 3) == [(T, 0b111)] and bits(derive(lin, 3), 3) == 2
 
 # Random linear maps: the identities are unconditional, as many as the nullity.
+f = None
 for _ in range(20):
     n = 8
     rows = [rnd.randrange(2 ** n) for _ in range(5)]
@@ -77,6 +78,7 @@ for _ in range(40):
 
 # -- composition --------------------------------------------------------------
 
+f = None
 for _ in range(20):
     n, m = 6, 3
     f, g = random_circuit(n, 10, m), random_circuit(m, 6, 2)
@@ -120,11 +122,16 @@ assert not any(c == T for c, _ in add)
 import bdd
 bdd.floor = bdd.limit = 0
 n = 6
+f = None
+collisions.cache_clear()
+bdd.collect()
+kept = len(bdd.nodes)
 for _ in range(20):
     f = random_circuit(n, 12, 3)
     assert agrees(f, prune(f, derive(f, n), n), n)
 del f
+collisions.cache_clear()
 bdd.collect()
-assert len(bdd.nodes) < 1000
+assert len(bdd.nodes) == kept
 
 print("ok")
