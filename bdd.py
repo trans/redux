@@ -2,21 +2,54 @@
 
 The symbolic engine; no calculus content. A function is an int naming a
 node, and equal functions have equal names, so equivalence is ==.
+
+Memory. A function to keep must be held as an Fn: the Fn objects alive in
+the program are the roots, and nodes no root reaches are freed when the
+table has grown past `limit`. A bare int name (from var, ite or node) is
+safe only until the next operator on an Fn. Names are never reused, so a
+stale one fails with KeyError, not with a wrong answer.
 """
 from functools import cache
+from itertools import count as counter
 
 F, T = 0, 1
-nodes = [None, None]            # name -> (variable, low, high)
-names = {}
+nodes = {}                      # name -> (variable, low, high)
+names = {}                      # (variable, low, high) -> name
+fresh = counter(2)
+held = {}                       # name -> number of live Fn objects
+floor = 100_000                 # never collect below this many nodes
+limit = floor                   # collect when the table passes this
+busy = 0                        # inside compose: bare names in flight
 
 
 def node(v, lo, hi):
     if lo == hi:
         return lo
     if (v, lo, hi) not in names:
-        names[v, lo, hi] = len(nodes)
-        nodes.append((v, lo, hi))
+        names[v, lo, hi] = u = next(fresh)
+        nodes[u] = v, lo, hi
     return names[v, lo, hi]
+
+
+def collect(*keep):
+    """Free every node unreachable from a live Fn or from keep."""
+    global limit
+    ite.cache_clear()           # first: its keys hold Fn objects alive
+    live, todo = set(), [u for u in (*held, *keep) if u > T]
+    while todo:
+        u = todo.pop()
+        if u not in live:
+            live.add(u)
+            todo += [w for w in nodes[u][1:] if w > T]
+    for u in [u for u in nodes if u not in live]:
+        del names[nodes.pop(u)]
+    limit = max(floor, 2 * len(nodes))
+
+
+def room(*keep):
+    """Called where no bare name is in flight except keep."""
+    if len(nodes) > limit and not busy:
+        collect(*keep)
 
 
 def var(v):
@@ -41,22 +74,50 @@ def ite(c, a, b):
 
 
 class Fn(int):
-    """A named function with the Boolean operators."""
-    __and__ = lambda a, b: Fn(ite(a, b, F))
-    __or__ = lambda a, b: Fn(ite(a, T, b))
-    __xor__ = lambda a, b: Fn(ite(a, ite(b, F, T), b))
-    __invert__ = lambda a: Fn(ite(a, F, T))
+    """A named function with the Boolean operators. While it lives, its
+    nodes are kept."""
+    def __new__(cls, u):
+        held[u] = held.get(u, 0) + 1
+        return int.__new__(cls, u)
+
+    def __del__(self, held=held):
+        if held[self] == 1:
+            del held[self]
+        else:
+            held[self] -= 1
+
+    def __and__(a, b):
+        room(a, b)
+        return Fn(ite(a, b, F))
+
+    def __or__(a, b):
+        room(a, b)
+        return Fn(ite(a, T, b))
+
+    def __xor__(a, b):
+        room(a, b)
+        return Fn(ite(a, ite(b, F, T), b))
+
+    def __invert__(a):
+        room(a)
+        return Fn(ite(a, F, T))
 
 
 def compose(u, sub):
     """u with each variable v replaced by the function sub(v)."""
+    global busy
     @cache
     def go(u):
         if u <= T:
             return u
         v, lo, hi = nodes[u]
         return ite(sub(v), go(hi), go(lo))
-    return Fn(go(u))
+    room(u)
+    busy += 1
+    try:
+        return Fn(go(u))
+    finally:
+        busy -= 1
 
 
 def value(u, bit):

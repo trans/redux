@@ -27,7 +27,7 @@ Laws (each is a test in test_circuits.py):
   monotonicity  identities of f are identities of g.f
   chain rule    same(g.f, t) = OR_s [f(x^t) = f(x)^s] and same(g, s) at f(x)
 """
-from functools import reduce as fold
+from functools import lru_cache, reduce as fold
 from math import log2
 from bdd import F, T, Fn, compose, count, model, value, var
 
@@ -104,11 +104,19 @@ def reduce(ids, x):
 
 # -- completeness -------------------------------------------------------------
 
+@lru_cache(maxsize=4)
+def collisions(f, n):
+    """The pairs of distinct states f does not separate. Kept between calls:
+    derive and prune ask about the same f many times."""
+    xs = inputs(n)
+    return equal(f, twin(f)) & ~equal(xs, twin(xs))
+
+
 def gap(f, ids, n):
     """Two distinct irreducible states f does not separate, or None. With
     sound identities, None proves them complete and canonical."""
-    N, xs = irreducible(ids), inputs(n)
-    m = model(N & twin([N])[0] & equal(f, twin(f)) & ~equal(xs, twin(xs)))
+    N = irreducible(ids)
+    m = model(N & twin([N])[0] & collisions(tuple(f), n))
     state = lambda k: sum(m.get(2 * i + k, 0) << i for i in range(n))
     return m and (state(0), state(1))
 

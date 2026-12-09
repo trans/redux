@@ -265,7 +265,7 @@ retains three quarters of the states.
 Iterating the Analog gives the nested kernels
 $\mathcal K_1 \subseteq \mathcal K_2 \subseteq \cdots$ of the proposal (§7).
 Each round's identities seed the next (checked). For $a = 3$ on 16-bit inputs
-(`python3 explore_analog.py 16 4`):
+(`python3 explore_analog.py 16 6`):
 
 | Rounds | Identities | Shapes | Share of states retained |
 |---|---|---|---|
@@ -273,6 +273,8 @@ Each round's identities seed the next (checked). For $a = 3$ on 16-bit inputs
 | 2 | 25 | 3 | 0.6094 |
 | 3 | 57 | 7 | 0.5098 |
 | 4 | 72 | 15 | 0.4380 |
+| 5 | 105 | 31 | 0.3837 |
+| 6 | 139 | 49 | 0.3408 |
 
 All of this table is **observed**. Identities are pruned, so irredundant, but
 not shown to be the fewest possible. A *shape* is a flip direction up to
@@ -280,8 +282,10 @@ translation: the Analog commutes with shifts, so each rule recurs at every
 position, and the shapes count distinct local rules.
 
 - The shares 0.7500 and 0.6094 are $3/4$ and $39/64$.
-- **Conjecture.** The number of shapes after $r$ rounds is $2^r - 1$. Four
-  data points at one width; at 12 bits the fourth is cut to 13 by the width.
+- **Conjecture.** The number of shapes after $r$ rounds is $2^r - 1$. Five
+  data points at one width. The sixth is 49, not 63: either the width cuts
+  it short, as it cuts the fourth to 13 at 12 bits, or the conjecture fails
+  there. A wider run would tell.
 - If the conjecture holds, the rules of this recurrence roughly double each
   round: its higher-order identities are not compact in this form. That would
   be a concrete, negative answer to the proposal's question 2 for this system,
@@ -488,8 +492,8 @@ first answers.*
 2. The $2^r - 1$ conjecture of §8, and closed forms for the retained share.
 3. Minimality: `prune` gives an irredundant set, not a smallest one; and the
    dependence of everything on the bit order.
-4. Scale: the decision diagrams never release memory and fail on multipliers
-   and on five or more Analog rounds at 16 bits and above.
+4. Scale: six Analog rounds at 16 bits take 1.5 GB; multipliers are out of
+   reach.
 5. The rest of the literature review (§9): the unread items, and full readings behind the other rows of the table.
 6. The proposal's other threads, untouched so far: Shannon accounting (§10),
    dependency ideals (§17), carry algebra (§18).
@@ -508,9 +512,8 @@ Standard library only, Python 3.8 or later.
 | `explore_analog.py` | §8 |
 | `syracuse.py`, `test_syracuse.py`, `explore.py` | Syracuse on enumerated spaces (earlier work) |
 
-Each test prints `ok`. The decision-diagram tables only grow, so run the
-experiments under a memory limit, for example
-`(ulimit -v 2097152; python3 explore_analog.py 16 4)`.
+Each test prints `ok`. Run the larger experiments under a memory limit, for
+example `(ulimit -v 2097152; python3 explore_analog.py 16 6)`.
 
 ## Sources for §9
 

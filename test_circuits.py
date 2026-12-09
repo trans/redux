@@ -114,4 +114,17 @@ add = derive(total + [carry], 2 * k)
 assert classes(add, 2 * k) == 2 ** (k + 1) - 1 and len(add) == 2 * k - 1
 assert not any(c == T for c, _ in add)
 
+# -- memory -------------------------------------------------------------------
+
+# Collecting at every step changes no answer, and frees what nothing holds.
+import bdd
+bdd.floor = bdd.limit = 0
+n = 6
+for _ in range(20):
+    f = random_circuit(n, 12, 3)
+    assert agrees(f, prune(f, derive(f, n), n), n)
+del f
+bdd.collect()
+assert len(bdd.nodes) < 1000
+
 print("ok")

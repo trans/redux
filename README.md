@@ -12,5 +12,5 @@ Python 3.8 or later, standard library only. Each test prints `ok`:
 
     for t in test_*.py; do python3 $t; done
 
-The decision-diagram tables in `bdd.py` only grow. Run the experiments under
-a memory limit: `(ulimit -v 2097152; python3 explore_analog.py 16 4)`.
+Run the larger experiments under a memory limit:
+`(ulimit -v 2097152; python3 explore_analog.py 16 6)`.
