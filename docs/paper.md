@@ -223,6 +223,87 @@ a generating set for a relation need not generate its restriction to a
 subset. The multiplier is the same phenomenon at scale: its adders are simple,
 its partial products share inputs.
 
+### When pulling back works
+
+That observation can be made exact. Write $Y$ for the states $g$ reads and
+$\mathrm{Im} f \subseteq Y$ for those $f$ can produce. An identity $(c, s)$
+of $g$ *lifts* along a direction $t$ to the identity of $g \circ f$
+
+$$
+\bigl(\{x : c(f(x)) \text{ and } f(x \oplus t) = f(x) \oplus s\},\ t\bigr).
+$$
+
+Let $G$ be a set of sound identities of $g$. Draw an edge $y - y \oplus s$
+whenever $(c, s) \in G$ applies at $y$ **and both ends are in
+$\mathrm{Im} f$**. Call the number of connected pieces of $\mathrm{Im} f$ in
+this drawing, less the number of values $g$ takes on $\mathrm{Im} f$, the
+*defect* of $G$ on $f$. It is never negative, because $G$ is sound.
+
+**Theorem 6** (proved; checked against enumeration on random circuits).
+*Let $H$ generate the kernel of $f$. Then $H$ together with all lifts of $G$
+generates the kernel of $g \circ f$ if and only if the defect of $G$ on $f$
+is zero.*
+
+*Proof.* A lift of $(c, s)$ along $t$ applies at $x$ exactly when
+$f(x) - f(x \oplus t)$ is an edge of the drawing. Conversely, for an edge
+$y - y'$ and any $x, x'$ with $f(x) = y$, $f(x') = y'$, the lift along
+$x \oplus x'$ applies at $x$ and takes it to $x'$. So the steps of the lifts
+join $x$ to $x'$ exactly when $f(x)$ and $f(x')$ are joined by an edge, and
+$H$ joins states with the same $f$. The pieces these steps make of the
+input space are therefore the preimages of the pieces of $\mathrm{Im} f$.
+The classes of $g \circ f$ are the preimages of the sets on which $g$ is
+constant. The two agree exactly when the pieces of $\mathrm{Im} f$ are those
+sets, which is defect zero. ∎
+
+The proof is elementary: it is connectivity of a graph restricted to a
+subset. No source for it in this setting was looked for.
+
+So the question "do the rules of $g$ describe $g \circ f$?" has nothing to do
+with the rules being incomplete for $g$. It is whether they can connect the
+producible states *without leaving them*.
+
+**Corollaries** (each checked; `test_composition.py`).
+
+1. *If $f$ is onto, lifts always suffice.* There is nothing outside the
+   image to pass through.
+2. *If $f$ is linear and onto, one lift per identity will do.* For each
+   $(c, s) \in G$ pick any $t$ with $f(t) = s$; then $(c \circ f, t)$ is an
+   identity of $g \circ f$, and $\mathrm{nullity}(f) + |G|$ identities
+   generate its kernel. Description sizes add.
+3. *The obstruction needs no nonlinearity.* For linear $f$ and $g$ and a
+   basis $G$ of the kernel of $g$, the defect is zero exactly when the
+   members of $G$ that lie in $\mathrm{Im} f$ span
+   $\ker g \cap \mathrm{Im} f$. The smallest failure: $g = a \oplus b
+   \oplus c$ behind $f : x \mapsto (x, 0, x)$. The basis $\{ab, bc\}$ of
+   $\ker g$ has no member in the image $\{0, ac\}$, though $ab \oplus bc =
+   ac$ is. This is the familiar fact that a basis of a space need not contain
+   a basis of a subspace, and Finding 4 is its nonlinear form.
+4. *Some sound $G$ always has defect zero.* Add to any $G$ the widest
+   identity of $g$ along $y \oplus y'$ for each two producible states $g$
+   does not separate. Call such a set *adapted* to $f$.
+
+For the Analog at 6 bits the defect of the adder's pruned identities on the
+fan-out is 15: no edge at all joins two producible states, so the pieces are
+the 64 states themselves, against 49 classes. Adding the four-wire
+identities of Finding 4, each with its widest guard, gives an adapted set
+(checked).
+
+**What this settles and what it leaves.** Fan-out as such is not the
+obstruction; a map that is not onto is, and fan-out is the ordinary way a
+circuit comes to have one. Composition of descriptions is exact when the
+inner map is onto, and additive when it is also linear. Otherwise the
+description of $g \circ f$ comes from a description of $g$ adapted to what
+$f$ can produce, and the open question moves there: *when does a compact $G$
+have a compact adapted extension?* For one round of the Analog it does
+(Theorem 5: one shape). The growth of shapes with rounds in §8 says that it
+gets worse each time the fan-out is repeated.
+
+Two limits of Theorem 6 as stated. It is about generating the kernel, not
+about the canonical form: lifted identities need not be oriented so that
+rewriting ends at the least member, and Proposition 1 has to be asked
+afresh for $g \circ f$. And "all lifts" ranges over every direction $t$;
+how many are needed in general is not answered, only in corollary 2.
+
 What composes is the kernel, not its generators. A positive counterpart, a
 class of circuits (fan-out free is the obvious candidate) where generators do
 pull back, is **open**.
@@ -487,8 +568,9 @@ first answers.*
 
 ## 10. Open
 
-1. A theorem for §6: which circuits let generators pull back, and a proof
-   that fan-out is the only obstruction, if it is.
+1. After Theorem 6: when does a compact set of identities have a compact
+   extension adapted to a given inner map? How many lifts are needed when
+   the inner map is onto but not linear? And a version for canonical sets.
 2. The $2^r - 1$ conjecture of §8, and closed forms for the retained share.
 3. Minimality: `prune` gives an irredundant set, not a smallest one; and the
    dependence of everything on the bit order.
@@ -509,6 +591,7 @@ Standard library only, Python 3.8 or later.
 | `circuits.py`, `test_circuits.py` | §3, §4, §6: identities, `gap`, `derive`, `prune`, counting, chain rule |
 | `adder.py`, `test_adder.py` | §5 |
 | `analog.py`, `test_analog.py` | §6, §7 |
+| `test_composition.py` | §6: Theorem 6 and its corollaries |
 | `explore_analog.py` | §8 |
 | `syracuse.py`, `test_syracuse.py`, `explore.py` | Syracuse on enumerated spaces (earlier work) |
 
