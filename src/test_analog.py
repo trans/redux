@@ -58,4 +58,12 @@ for r in range(1, 4):
     ids = derive(f, n, ids)
     assert all(number(run(f, x)) == number(run(f, reduce(ids, x))) for x in range(2 ** n))
 
+# -- the steady state ----------------------------------------------------------
+
+# F(y) <= 4y, with equality exactly at powers of 2: the height never rises.
+# Below 2^12 the kernel settles on the level sets of the final height.
+from explore_steady import F as F3, descent, height
+assert all((F3(y) <= 4 * y) and ((F3(y) == 4 * y) == (y & (y - 1) == 0)) for y in range(1, 2 ** 12))
+assert descent(12)[-1] == len({height(x)[0] for x in range(1, 2 ** 12)}) == 34
+
 print("ok")
