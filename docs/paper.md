@@ -420,18 +420,28 @@ redone. Let $I_r$ be the image of $F^r$.
   infinite on multiples of 3 and finite elsewhere.
 - *Along a chain* the class of $w$ modulo $3^r$ runs through all $3^r$
   classes in a fixed order while $e$ falls by 2.
-- *Bound.* A point with $3 \nmid w$ and $e \ge 4r - 2$ is present, a point
-  with $e < r$ is absent, and multiples of 3 are never adjacent on a chain.
-  So $L_r \le 1 + \lceil (3r - 4)/2 \rceil$.
+- *Bound.* Let $M_r$ be the largest finite value of $m_r$. A point with
+  $3 \nmid w$ and $e \ge M_r$ is present, a point with $e < r$ is absent,
+  and multiples of 3 are never adjacent on a chain. So a run holds at most
+  one point with $e \ge M_r$, and its other points have exponents of one
+  parity in $[r + 2, M_r - 1]$: $L_r \le \lceil (M_r - r)/2 \rceil$. With
+  the proved $M_r \le 4r - 2$, $L_r \le \lceil (3r - 2)/2 \rceil$. The
+  bound is attained at $r = 2$.
 - *Exactly*, over all classes modulo $3^r$, $L_r = 1, 2, 2, 2, 2, 3, 4, 4,
-  4, 5, 5$ for $r = 1, \ldots, 11$, agreeing with the table above.
+  4, 5, 5$ for $r = 1, \ldots, 11$, agreeing with the table above: within
+  one of $r/2$ throughout. Over the same range $M_r = 2r + 4$ or $2r + 5$
+  from $r = 5$ on.
+
+The argument is written up in the Collatz treatise (`3_03_coverage.tex`,
+"The cost of a residue class").
 
 **Consequence** (proved, granting the bound). Round $r + 1$ adds at most
 $L_r + 1 \le 3r/2 + 1$ lifted moves, independently of the width. Counted as
 moves the repeated erasure is compact; counted as bit flips it roughly
-doubles each round. Whether $L_r$ grows linearly or more slowly is **open**:
-the Collatz project reduces it to the conjecture $\max m_r \le 2r + c$,
-which would give about $r/2$.
+doubles each round. In the data $L_r$ is about $r/2$; the proof gives about
+$3r/2$, and no lower bound is proved. The Collatz project's conjecture
+$M_r \le 2r + c$ would give $L_r \le r/2 + c/2$, matching the data. That
+conjecture is **open**.
 
 ### 6.3 The multiplier: a defect whose repair grows
 
@@ -587,8 +597,9 @@ setting; the comparison of §6.
    extension adapted to a given inner map? How many lifts are needed when
    the inner map is onto but not linear? A version of Theorem 4 for
    canonical sets.
-2. **The analogue's runs.** Does $L_r$ grow linearly or more slowly? (The
-   Collatz project's conjecture $\max m_r \le 2r + c$.) Closed forms for the
+2. **The analogue's runs.** Is $L_r$ about $r/2$, as the data says? That
+   would follow from the Collatz project's conjecture $M_r \le 2r + c$; a
+   lower bound would be needed as well. Closed forms for the
    share of states kept. How equality after $r$ rounds, which compares both
    odd parts and total shifts, relates to the synchronous and asynchronous
    equivalences of the proposal (§7).
