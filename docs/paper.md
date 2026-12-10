@@ -418,9 +418,30 @@ where the count of bit-flip shapes doubles. Whether a description is
 compact depends on the units it is written in; that is a more careful
 answer to the proposal's question 2 than the conjecture above.
 
-What is not yet understood: why the runs of missing points are so short,
-and how fast they grow. Both are questions about which numbers $F^r$ can
-produce, that is, about the Syracuse predecessor tree modulo powers of 3.
+**Why the runs are short** (answered by the Collatz project, which works on
+the Syracuse map itself; its argument, checked here only on its witnesses
+and by the measurements above). Let $I_r$ be the set of values of $F^r$.
+
+- *Membership.* For odd $w \ge (3/2)^r$, the point $w \cdot 2^a$ is in
+  $I_r$ exactly when $a \ge m_r(w \bmod 3^r)$, where $m_r(c)$ is the least
+  total valuation of an $r$-step Syracuse history that can end at the class
+  $c$. It is infinite on multiples of 3 and finite on every other class.
+- *Along a chain* the class of $w$ modulo $3^r$ runs through all $3^r$
+  classes in a fixed order while $a$ falls by 2.
+- *Bound.* A point with $3 \nmid w$ and $a \ge 4r - 2$ is present, a point
+  with $a < r$ is absent, and multiples of 3 are never adjacent on a chain.
+  So a run of missing points has length at most
+  $1 + \lceil (3r - 4)/2 \rceil$, about $3r/2$.
+- *Exactly, over all classes modulo $3^r$,* the longest run for $I_r$,
+  $r = 1, \dots, 11$, is 1, 2, 2, 2, 2, 3, 4, 4, 4, 5, 5. (The table above
+  counts rounds: its round $r + 1$ is $I_r$ here, and the two agree.)
+
+**Consequence.** Round $r + 1$ needs jumps of length at most the longest
+run in $I_r$ plus one. So in chain steps the number of rule families a round
+adds grows at most linearly in $r$ (proved, granting the bound), and in the
+data more slowly than $r/2$. Against that, the bit-flip shapes double.
+Whether the true growth is linear or slower is open; it is an extreme-value
+question about $m_r$.
 
 Equality of Analog states after $r$ rounds compares more than Syracuse does:
 the odd parts must agree *and* the total shifts must agree. How this relates
