@@ -363,10 +363,11 @@ translation: the Analog commutes with shifts, so each rule recurs at every
 position, and the shapes count distinct local rules.
 
 - The shares 0.7500 and 0.6094 are $3/4$ and $39/64$.
-- **Conjecture.** The number of shapes after $r$ rounds is $2^r - 1$. Five
-  data points at one width. The sixth is 49, not 63: either the width cuts
-  it short, as it cuts the fourth to 13 at 12 bits, or the conjecture fails
-  there. A wider run would tell.
+- **Conjecture.** The number of shapes after $r$ rounds is $2^r - 1$. It
+  holds for $r \le 5$, where the count stops changing with the width (15 from
+  14 bits on, 31 from 16 bits on). For $r = 6$ the count is 35, 49 and 61 at
+  14, 16 and 18 bits and still rising, so it is undecided; wider runs are
+  beyond the memory available.
 - If the conjecture holds, the rules of this recurrence roughly double each
   round: its higher-order identities are not compact in this form. That would
   be a concrete, negative answer to the proposal's question 2 for this system,
