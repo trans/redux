@@ -1,6 +1,6 @@
 """Case study: multiplicative hashing, h(x) = the top m bits of a*x mod 2^n.
 
-Theorem 6 with no defect. For odd a, x -> a*x mod 2^n is a bijection, so
+Theorem 4 with no defect. For odd a, x -> a*x mod 2^n is a bijection, so
 every identity of "keep the top m bits" lifts and the lifts generate the
 kernel of h. Keeping the top m bits has n - m identities, one flip per low
 bit. Behind the bijection each of them shatters: the direction that moves

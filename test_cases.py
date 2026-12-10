@@ -1,4 +1,4 @@
-"""The two further cases of docs/paper.md section 8: multiplicative hashing
+"""The two further cases of docs/paper.md section 6: multiplicative hashing
 and the multiplier, checked against enumeration at small sizes.
 Run: python3 test_cases.py
 """
@@ -52,7 +52,7 @@ for k in (2, 3, 4):
 ids = prune(multiplier(4), derive(multiplier(4), 8), 8)
 assert count(ids, 8) == len({x * y for x in range(16) for y in range(16)}) == 90 and len(ids) == 30
 
-# Theorem 6: the partial products produce 50 of 512 states at k = 3, and the
+# Theorem 4: the partial products produce 50 of 512 states at k = 3, and the
 # adder tree's identities leave 12 joins missing among them.
 f, g = split(3)
 image = sorted({number(run(f, s)) for s in range(64)})

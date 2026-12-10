@@ -1,12 +1,13 @@
 # Structural Information Calculus
 
-A calculus of what deterministic computation erases: which distinctions
-between inputs a function destroys, how to describe that loss by a small set
-of rules, and how to prove the description complete.
+How compactly can you describe what a computation forgets? Certified rewrite
+rules for the kernels of Boolean circuits, a composition theorem, and worked
+cases: the adder, multiplicative hashing, the multiplier, and an analogue of
+the Collatz map.
 
 - [docs/proposal.md](docs/proposal.md) sets the programme.
 - [docs/paper.md](docs/paper.md) explains what has been built and found, with
-  each claim marked proved, checked, observed or conjecture.
+  each claim marked proved, checked, observed or open.
 
 Python 3.8 or later, standard library only. Each test prints `ok`:
 

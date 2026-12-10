@@ -1,6 +1,6 @@
 """When do the identities of g, pulled back through f, describe g . f?
 
-The theorem (docs/paper.md, section 6). Let H generate the kernel of f and
+The theorem (docs/paper.md, section 5, Theorem 4). Let H generate the kernel of f and
 let G be sound identities of g. Draw G's steps between the states f can
 produce and no others. Then H with every lift of G generates the kernel of
 g . f exactly when that drawing joins every two producible states that g

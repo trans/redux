@@ -2,7 +2,7 @@
 
 As a circuit it is an adder tree g behind the partial products
 f: (x, y) -> (x_i AND y_j), and f produces almost nothing: the image is the
-rank-one bit matrices, (2^k - 1)^2 + 1 of 2^(k*k). So Theorem 6 applies with
+rank-one bit matrices, (2^k - 1)^2 + 1 of 2^(k*k). So Theorem 4 applies with
 a large defect, as for the Collatz Analog. The difference is the repair.
 
 In arithmetic, the members of a class of x*y are factorizations of one
