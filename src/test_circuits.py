@@ -1,6 +1,6 @@
 """The circuit calculus, checked against enumeration where enumeration is
 possible, and run where it is not.
-Run: python3 test_circuits.py"""
+Run: python3 src/test_circuits.py"""
 from random import Random
 import sic
 from bdd import F, T, Fn

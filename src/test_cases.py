@@ -1,6 +1,6 @@
 """The two further cases of docs/paper.md section 6: multiplicative hashing
 and the multiplier, checked against enumeration at small sizes.
-Run: python3 test_cases.py
+Run: python3 src/test_cases.py
 """
 from bdd import F, Fn
 from circuits import classes as count, derive, prune, run, gap

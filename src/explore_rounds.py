@@ -12,7 +12,7 @@ mod 3). The kernel is recovered by also pulling back s.s, s.s.s, ...: jumps
 over the missing points. This prints, round by round, which jump lengths
 are needed, and how long the runs of missing points are.
 
-Run: python3 explore_rounds.py [bits] [rounds]     (defaults 16 and 6)
+Run: python3 src/explore_rounds.py [bits] [rounds]     (defaults 16 and 6)
 """
 import sys
 

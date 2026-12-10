@@ -1,5 +1,5 @@
 """Synchronous vs asynchronous equivalence and lifetimes on Syracuse a = 3.
-Run: python3 explore.py"""
+Run: python3 src/explore.py"""
 from collections import Counter, defaultdict
 from math import comb, inf
 from random import Random

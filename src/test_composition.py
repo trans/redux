@@ -14,7 +14,7 @@ Checked here against enumeration, with its corollaries:
   adapted         some sound G always has defect 0
   the Analog      the adder behind its fan-out has defect 15 at 6 bits; the
                   two-carry identities added to the adder's bring it to 0
-Run: python3 test_composition.py
+Run: python3 src/test_composition.py
 """
 from random import Random
 from adder import add

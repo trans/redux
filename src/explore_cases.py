@@ -1,5 +1,5 @@
 """The tables of docs/paper.md section 6 for hashing and the multiplier.
-Run: python3 explore_cases.py [hash bits] [multiplier bits] [exchange bits]
+Run: python3 src/explore_cases.py [hash bits] [multiplier bits] [exchange bits]
      (defaults 14, 5 and 9; 16 and 6 take about two minutes)"""
 import sys
 from circuits import classes, derive, prune

@@ -606,7 +606,9 @@ setting; the comparison of §6.
 
 ## 9. Reproducing
 
-Python 3.8 or later, standard library only. Each test prints `ok`.
+The code is in `src/`: Python 3.8 or later, standard library only. Run
+each file from the repository root, as `python3 src/test_circuits.py`; each
+test prints `ok`.
 
 | File | Holds |
 |---|---|
@@ -619,7 +621,7 @@ Python 3.8 or later, standard library only. Each test prints `ok`.
 | `sic.py`, `test_sic.py`, `syracuse.py`, `test_syracuse.py`, `explore.py` | The calculus on enumerated state spaces, and Syracuse (earlier work) |
 
 Run the larger experiments under a memory limit, for example
-`(ulimit -v 2097152; python3 explore_analog.py 16 6)`.
+`(ulimit -v 2097152; python3 src/explore_analog.py 16 6)`.
 
 ## Sources
 

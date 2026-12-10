@@ -1,5 +1,5 @@
 """How the erasure of the Collatz Analog (a = 3) grows with the rounds.
-Run: python3 explore_analog.py [bits] [rounds]     (defaults 12 and 4)"""
+Run: python3 src/explore_analog.py [bits] [rounds]     (defaults 12 and 4)"""
 import sys
 from analog import analog
 from circuits import classes, derive, inputs, prune

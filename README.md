@@ -9,9 +9,10 @@ the Collatz map.
 - [docs/paper.md](docs/paper.md) explains what has been built and found, with
   each claim marked proved, checked, observed or open.
 
-Python 3.8 or later, standard library only. Each test prints `ok`:
+The code is in [src/](src), Python 3.8 or later, standard library only.
+From the repository root, each test prints `ok`:
 
-    for t in test_*.py; do python3 $t; done
+    for t in src/test_*.py; do python3 $t; done
 
 Run the larger experiments under a memory limit:
-`(ulimit -v 2097152; python3 explore_analog.py 16 6)`.
+`(ulimit -v 2097152; python3 src/explore_analog.py 16 6)`.

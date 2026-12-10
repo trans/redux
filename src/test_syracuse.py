@@ -1,4 +1,4 @@
-"""Run: python3 test_syracuse.py"""
+"""Run: python3 src/test_syracuse.py"""
 from sic import kernel, orbits
 from syracuse import *
 

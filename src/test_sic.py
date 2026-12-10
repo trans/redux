@@ -1,5 +1,5 @@
 """The laws of the calculus, checked across unrelated systems.
-Run: python3 test_sic.py"""
+Run: python3 src/test_sic.py"""
 from itertools import product
 from math import inf, isclose, log2
 from random import Random

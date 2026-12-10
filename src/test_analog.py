@@ -1,4 +1,4 @@
-"""Run: python3 test_analog.py"""
+"""Run: python3 src/test_analog.py"""
 from random import Random
 from adder import add
 from analog import *

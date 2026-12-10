@@ -1,4 +1,4 @@
-"""Run: python3 test_adder.py"""
+"""Run: python3 src/test_adder.py"""
 from random import Random
 from adder import *
 from circuits import classes, derive, gap, irreducible, reduce, same, sound
